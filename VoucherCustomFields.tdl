@@ -1,0 +1,63 @@
+;; Voucher Custom Fields : Salesperson and Vehicle No.
+;; For     : TallyPrime, Sales vouchers
+;; Entry   : the fields appear just above Narration
+;; Storage : saved in the voucher as UDFs
+;; Print   : printed at the bottom of the sales invoice, only when filled in
+
+;;------------------------------ Voucher entry ------------------------------
+
+[#Part: DBLLINE Narration]
+	Add		: Line	: Before	: Vch Narrprompt	: VCF Salesperson, VCF VehicleNo
+
+[Line: VCF Salesperson]
+	Left Fields	: Medium Prompt, VCF Salesperson
+	Local		: Field	: Medium Prompt	: Set as	: "Salesperson :"
+	Invisible	: NOT @@IsSales
+
+	[Field: VCF Salesperson]
+		Use		: Name Field
+		Storage		: VCFSalesperson
+
+[Line: VCF VehicleNo]
+	Left Fields	: Medium Prompt, VCF VehicleNo
+	Local		: Field	: Medium Prompt	: Set as	: "Vehicle No. :"
+	Invisible	: NOT @@IsSales
+
+	[Field: VCF VehicleNo]
+		Use		: Name Field
+		Storage		: VCFVehicleNo
+
+;;------------------------------ Invoice print ------------------------------
+;; Delete this section if the fields should not be printed.
+
+[#Part: EXPINV Jurisdiction]
+	Invisible	: No
+	Add		: Line	: At End	: VCF Prn Salesperson, VCF Prn VehicleNo
+
+[#Line: EXPINV Jurisdiction]
+	Invisible	: $$IsEmpty:@@Jurisdiction
+
+[Line: VCF Prn Salesperson]
+	Fields		: VCF Prn Salesperson
+	Invisible	: (NOT @@IsSales) OR $$IsEmpty:$VCFSalesperson
+
+	[Field: VCF Prn Salesperson]
+		Use		: Name Field
+		Set as		: "Salesperson : " + $VCFSalesperson
+		Full Width	: Yes
+
+[Line: VCF Prn VehicleNo]
+	Fields		: VCF Prn VehicleNo
+	Invisible	: (NOT @@IsSales) OR $$IsEmpty:$VCFVehicleNo
+
+	[Field: VCF Prn VehicleNo]
+		Use		: Name Field
+		Set as		: "Vehicle No. : " + $VCFVehicleNo
+		Full Width	: Yes
+
+;;------------------------------ Stored fields ------------------------------
+;; Do not change these numbers after vouchers have been saved with them.
+
+[System: UDF]
+	VCFSalesperson	: String	: 20101
+	VCFVehicleNo	: String	: 20102
